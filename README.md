@@ -83,12 +83,34 @@ walk-through.
 ## Automatic updates (GitHub Actions)
 
 `.github/workflows/wordle.yml` runs `wordle fetch` every 4 hours and commits
-`data/` back to the repo. To enable it, add your cookie as a repository
-secret named `NYT_S_COOKIE` (Settings → Secrets and variables → Actions).
-When the cookie expires, the job fails once a day so GitHub emails you.
+the CSV to the **`data` branch**. That branch has no shared history with
+`main` and holds only the data, so code changes and data updates never touch
+each other. The workflow creates the branch on its first run if it's missing.
 
-The CSV holds your guesses and the answers, so consider keeping the repo
-private.
+To enable it, add your cookie as a repository secret named `NYT_S_COOKIE`
+(Settings → Secrets and variables → Actions). To backfill your history from
+GitHub, run the workflow manually (Actions → Wordle → Run workflow) with a
+`start` date such as `2023-01-01`. When the cookie expires, the job fails
+once a day so GitHub emails you.
+
+### Using the data
+
+The data branch is public, so a website or notebook can read the latest
+scores directly:
+
+```
+https://raw.githubusercontent.com/j1c/wordle/data/wordle_scores.csv
+```
+
+To copy the latest version into your local `data/` folder:
+
+```bash
+git fetch origin data
+git show origin/data:wordle_scores.csv > data/wordle_scores.csv
+```
+
+On `main`, `data/wordle_scores.csv` is gitignored: local runs write there
+without it being committed alongside the code.
 
 ## Tests
 

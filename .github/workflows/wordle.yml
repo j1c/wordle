@@ -5,21 +5,42 @@ on:
     # Every 4 hours at :17. :17 avoids the top-of-hour rush when GitHub
     # delays or drops scheduled runs.
     - cron: "17 */4 * * *"
-  workflow_dispatch: {}      # manual "Run workflow" button
+  workflow_dispatch:         # manual "Run workflow" button
+    inputs:
+      start:
+        description: "Earliest date to fetch (YYYY-MM-DD). Leave empty for the last 4 days; set it once to backfill your history."
+        required: false
+        default: ""
 
 permissions:
-  contents: write            # commit the updated CSV back
+  contents: write            # push the updated CSV to the data branch
 
 # Never let two runs push at once (a scheduled run + a manual run can overlap).
 concurrency:
   group: wordle
   cancel-in-progress: false
 
+env:
+  DATA_BRANCH: data
+
 jobs:
   fetch:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4          # the code, from main
+
+      # The scores live on their own branch with no shared history, so data
+      # commits never touch the code and code changes never touch the data.
+      # The branch is created on the first run if it doesn't exist (e.g. in a fork).
+      - name: Check out the data branch
+        run: |
+          if git ls-remote --exit-code --heads origin "$DATA_BRANCH" > /dev/null; then
+            git fetch --depth=1 origin "$DATA_BRANCH:$DATA_BRANCH"
+            git worktree add data-branch "$DATA_BRANCH"
+          else
+            echo "No $DATA_BRANCH branch yet; creating it."
+            git worktree add --orphan -b "$DATA_BRANCH" data-branch
+          fi
 
       - uses: astral-sh/setup-uv@v6
 
@@ -28,21 +49,26 @@ jobs:
         continue-on-error: true
         env:
           NYT_S_COOKIE: ${{ secrets.NYT_S_COOKIE }}
+          START: ${{ inputs.start }}
         # Finished games get skill/luck computed locally; if you open WordleBot,
-        # its own analysis replaces that on the next run. The 4-day window
-        # catches late solves.
-        run: uv run --no-dev wordle fetch --start "$(date -u -d '4 days ago' +%F)"
-
-      - name: Commit updated scores
+        # its own analysis replaces that on the next run. The default 4-day
+        # window catches late solves.
         run: |
+          if [ -z "$START" ]; then START=$(date -u -d '4 days ago' +%F); fi
+          [[ "$START" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "start must be YYYY-MM-DD"; exit 1; }
+          uv run --no-dev wordle fetch --start "$START" --output data-branch/wordle_scores.csv
+
+      - name: Commit updated scores to the data branch
+        working-directory: data-branch
+        run: |
+          [ -f wordle_scores.csv ] || { echo "No scores yet."; exit 0; }
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/
+          git add wordle_scores.csv
           # No-op (and skip the push) when nothing changed — most runs.
           git diff --cached --quiet && { echo "No changes to commit."; exit 0; }
           git commit -m "Update Wordle scores ($(date -u +'%F %H:%M') UTC)"
-          git pull --rebase --autostash
-          git push
+          git push origin "$DATA_BRANCH"
 
       # If the cookie expired (or NYT changed an endpoint), fail the job so
       # GitHub emails you, but only once a day (the ~08:xx UTC run) or on a
