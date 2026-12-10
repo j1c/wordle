@@ -19,6 +19,9 @@ Where each column comes from:
   * WordleBot's daily summary — static01.nyt.com (public, no cookie)
       how everyone did that day in your mode: average tries, skill, luck
 
+A game still unfinished once it's older than the refresh window (so its day
+is over in every time zone) was abandoned, and is recorded as a fail.
+
 Resumable: settled rows (finished, with community stats, older than the
 refresh window) are never re-fetched. Recent rows are refreshed every run so
 late finishes and the day's still-growing community averages get picked up.
@@ -252,6 +255,16 @@ def percentile_band(efficiency, percentiles):
     return f"{low}-{high}"
 
 
+def is_abandoned(row, refresh_from):
+    """Never finished: still in progress after its date left the refresh window."""
+    return row.get("status") == "in_progress" and row["date"] < refresh_from
+
+
+def mark_failed(row, solution):
+    """Record an abandoned game as a fail. Guesses, pattern and tries stay as played."""
+    row.update(status="fail", solved="False", solution=solution.lower())
+
+
 def mode_of(row):
     return "hard" if row.get("hard_mode") == "True" else "normal"
 
@@ -262,6 +275,15 @@ def apply_summary(row, summary):
     row["everyone_avg_tries"] = "" if avg is None else f"{avg:.2f}"
     row["everyone_skill"] = to_score((summary.get("efficiency") or {}).get(mode))
     row["everyone_luck"] = to_score((summary.get("luck") or {}).get(mode))
+
+
+def add_summary(session, row, solution, summaries):
+    """Fill in how everyone did that day; keep the summary for percentiles later."""
+    summary = fetch_summary(session, solution, row["date"])
+    time.sleep(RATE_DELAY)
+    if summary:
+        summaries[row["date"]] = summary
+        apply_summary(row, summary)
 
 
 def apply_wordlebot(row, bot, summary):
@@ -432,12 +454,27 @@ def main(argv=None):
         row.update(parsed, date=date, puzzle_id=pid,
                    puzzle_number=str(p.get("days_since_launch") or ""))
         if parsed["status"] in FINISHED:
-            summary = fetch_summary(session, p["solution"], date)
-            time.sleep(RATE_DELAY)
-            if summary:
-                summaries[date] = summary
-                apply_summary(row, summary)
+            add_summary(session, row, p["solution"], summaries)
         rows[date] = row
+
+    # 3b. Games left unfinished after their day ended count as fails. Old rows
+    #     only live in the CSV (answer blank), so look the answer up again.
+    abandoned = []
+    for row in rows.values():
+        if not is_abandoned(row, refresh_from):
+            continue
+        p = puzzles.get(row["date"])
+        if p is None:
+            p = fetch_puzzle(session, args.cookie, row["date"])
+            time.sleep(RATE_DELAY)
+            if p is None:
+                continue                    # try again next run
+        mark_failed(row, p["solution"])
+        add_summary(session, row, p["solution"], summaries)
+        abandoned.append(row["date"])
+    if abandoned:
+        print(f"  {len(abandoned)} unfinished games counted as fails: "
+              f"{', '.join(sorted(abandoned)[:10])}{' ...' if len(abandoned) > 10 else ''}")
 
     # 4. WordleBot skill/luck, for games you've opened WordleBot on (see docstring).
     by_number = {r["puzzle_number"]: r for r in rows.values() if r["puzzle_number"]}

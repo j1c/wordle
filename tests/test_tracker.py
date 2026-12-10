@@ -80,8 +80,9 @@ def history(real_puzzle, game):
 
 
 @pytest.mark.network
-def test_first_run_then_resume(history, fake_session, run_fetch, real_puzzle, game):
+def test_first_run_then_resume(history, fake_session, run_fetch, real_puzzle, game, today):
     games, bot = history
+    today(D5)                                               # D3 is still finishable
     session = fake_session(games, bot)
     rows = run_fetch(session, D1, D5)
 
@@ -119,6 +120,39 @@ def test_first_run_then_resume(history, fake_session, run_fetch, real_puzzle, ga
     assert len(rows2[D3]["luck_by_round"].split("-")) == 3
     fetched = [u.rsplit("/", 1)[-1] for u, _ in session2.calls if "/svc/wordle/v2/" in u]
     assert fetched == [f"{d}.json" for d in (D3, D4, D5)]
+
+
+@pytest.mark.network
+def test_unfinished_game_becomes_fail_once_its_day_is_over(history, fake_session, run_fetch,
+                                                           real_puzzle, today):
+    games, _ = history
+    today(D5)
+    assert run_fetch(fake_session(games, []), D1, D5)[D3]["status"] == "in_progress"
+
+    # Two days on, D3 has left the refresh window still unfinished. It's only
+    # in the CSV now (this run's window doesn't reach it), answer blank.
+    today("2026-12-07")
+    session = fake_session(games, [])
+    r3 = run_fetch(session, D5, D5)[D3]
+    solution = real_puzzle(D3)["solution"]
+    assert (r3["status"], r3["solved"], r3["solution"]) == ("fail", "False", solution)
+    assert (r3["tries"], r3["guesses"]) == ("2", "crane-slate")   # as played, not 6
+    assert r3["everyone_avg_tries"] and r3["skill_source"] == "computed"
+    assert len(r3["skill_by_round"].split("-")) == 2
+    number = int(real_puzzle(D3)["days_since_launch"])
+    assert share.share_text(r3).startswith(f"Wordle {number:,} X/6\n")
+
+    # Settled now: later runs leave it alone, even if their window covers it.
+    session = fake_session(games, [])
+    assert run_fetch(session, D1, D5)[D3] == r3
+    assert not [u for u, _ in session.calls if u.endswith(f"/{D3}.json")]
+
+
+def test_is_abandoned_cutoff():
+    row = {"status": "in_progress", "date": "2026-12-06"}
+    assert tracker.is_abandoned(row, "2026-12-07")
+    assert not tracker.is_abandoned(row, "2026-12-06")     # still in the refresh window
+    assert not tracker.is_abandoned({**row, "status": "win"}, "2026-12-07")
 
 
 @pytest.mark.network

@@ -44,7 +44,7 @@ One row per game you played:
 | columns | |
 |---|---|
 | `date`, `puzzle_id`, `puzzle_number`, `solution` | the puzzle (the answer is only filled in once you've finished) |
-| `status`, `solved`, `tries`, `hard_mode` | `win` / `fail` / `in_progress` |
+| `status`, `solved`, `tries`, `hard_mode` | `win` / `fail` / `in_progress`. A game still unfinished when it's over 2 days old was abandoned and counts as `fail`; its `tries` is the guesses you made, so under 6 |
 | `guesses`, `pattern` | e.g. `plate-threw-…` and `BBBYY-YBBGB-…` (`G` green, `Y` yellow, `B` grey) |
 | `skill`, `luck` | overall, on WordleBot's 0–99 scale |
 | `skill_by_round`, `luck_by_round` | per guess, e.g. `95-79-73-0-27` (blank where WordleBot shows "—") |

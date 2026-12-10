@@ -4,6 +4,7 @@ table) are hit for real; the two cookie-gated ones (saved games, WordleBot
 reader) are faked with the response shapes NYT actually returns.
 """
 import csv
+from datetime import datetime
 
 import pytest
 import requests
@@ -60,6 +61,19 @@ class FakeSession:
 @pytest.fixture(autouse=True)
 def no_rate_delay(monkeypatch):
     monkeypatch.setattr(tracker, "RATE_DELAY", 0)
+
+
+@pytest.fixture(autouse=True)
+def today(monkeypatch):
+    """
+    Pins the tracker's UTC "today" (default 2026-12-09) so the refresh window
+    and abandoned-game cutoff don't drift with the real date. today("YYYY-MM-DD")
+    moves it.
+    """
+    def set_today(date):
+        monkeypatch.setattr(tracker, "utc_today", lambda: datetime.strptime(date, "%Y-%m-%d"))
+    set_today("2026-12-09")
+    return set_today
 
 
 @pytest.fixture(scope="session")
