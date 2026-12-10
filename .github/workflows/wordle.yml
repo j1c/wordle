@@ -1,0 +1,58 @@
+name: Wordle
+
+on:
+  schedule:
+    # Every 4 hours at :17. :17 avoids the top-of-hour rush when GitHub
+    # delays or drops scheduled runs.
+    - cron: "17 */4 * * *"
+  workflow_dispatch: {}      # manual "Run workflow" button
+
+permissions:
+  contents: write            # commit the updated CSV back
+
+# Never let two runs push at once (a scheduled run + a manual run can overlap).
+concurrency:
+  group: wordle
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Fetch Wordle games
+        id: fetch
+        continue-on-error: true
+        env:
+          NYT_S_COOKIE: ${{ secrets.NYT_S_COOKIE }}
+        # Finished games get skill/luck computed locally; if you open WordleBot,
+        # its own analysis replaces that on the next run. The 4-day window
+        # catches late solves.
+        run: uv run --no-dev wordle fetch --start "$(date -u -d '4 days ago' +%F)"
+
+      - name: Commit updated scores
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/
+          # No-op (and skip the push) when nothing changed — most runs.
+          git diff --cached --quiet && { echo "No changes to commit."; exit 0; }
+          git commit -m "Update Wordle scores ($(date -u +'%F %H:%M') UTC)"
+          git pull --rebase --autostash
+          git push
+
+      # If the cookie expired (or NYT changed an endpoint), fail the job so
+      # GitHub emails you, but only once a day (the ~08:xx UTC run) or on a
+      # manual run, not every 4 hours.
+      - name: Flag NYT cookie expiry / API drift
+        if: steps.fetch.outcome == 'failure'
+        run: |
+          echo "::warning::wordle fetch failed. The NYT_S_COOKIE secret has most likely expired, or NYT changed an endpoint. Check the step log, then refresh the secret in Settings → Secrets if needed."
+          hour=$(date -u +%H)
+          if [ "$hour" = "08" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            exit 1
+          fi
+          echo "Staying green this run to avoid repeat emails (the daily alert fires at ~08:00 UTC)."

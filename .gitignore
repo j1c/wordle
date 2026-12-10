@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Your personal Wordle history, written by `wordle fetch`. Kept local, never committed.
+data/wordle_scores.csv
