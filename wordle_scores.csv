@@ -464,3 +464,6 @@ date,puzzle_id,puzzle_number,solution,status,solved,tries,hard_mode,guesses,patt
 2025-08-08,1878,1511,imbue,fail,False,2,True,plate-shore,BBBBG-BBBBG,89,21,95-89,33-10,25-75,computed,4.03,86,49
 2025-08-14,2346,1517,knell,win,True,6,True,plate-lever-smell-quell-dwell-knell,BYBBY-YYBBB-BBGGG-BBGGG-BBGGG-GGGGG,94,34,95-99-71-99-99-99,54-7-49-33-25-,75-80,computed,4.43,85,48
 2026-12-09,3865,1999,quiet,win,True,5,True,plate-threw-steed-beget-quiet,BBBYY-YBBGB-BYBGB-BBBGG-GGGGG,45,47,95-79-73-0-27,40-40-22-43-91,0-5,wordlebot,3.80,86,55
+2026-12-12,4656,2002,agave,win,True,4,True,tarps-abode-awake-agave,BYBBB-GBBBG-GBGBG-GGGGG,82,51,99-77-70-99,27-54-50-75,25-75,computed,5.00,83,46
+2026-12-13,5167,2003,remap,win,True,6,True,tarps-prank-apery-repay-recap-remap,BYYYB-YYYBB-YYYYB-GGYGB-GGBGG-GGGGG,67,40,99-79-57-0-99-99,91-20-24--24-,5-10,computed,4.39,87,55
+2026-12-14,864,2004,vista,win,True,6,True,tarps-stack-angst-costa-sista-vista,YYBBY-YYYBB-YBBYY-BBGGG-BGGGG-GGGGG,56,57,99-79-99-0-0-99,74-59-37---,0-5,computed,3.96,84,66
