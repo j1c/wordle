@@ -468,4 +468,4 @@ date,puzzle_id,puzzle_number,solution,status,solved,tries,hard_mode,guesses,patt
 2026-12-13,5167,2003,remap,win,True,6,True,tarps-prank-apery-repay-recap-remap,BYYYB-YYYBB-YYYYB-GGYGB-GGBGG-GGGGG,67,40,99-79-57-0-99-99,91-20-24--24-,5-10,computed,4.39,87,55
 2026-12-14,864,2004,vista,win,True,6,True,tarps-stack-angst-costa-sista-vista,YYBBY-YYYBB-YBBYY-BBGGG-BGGGG-GGGGG,56,57,99-79-99-0-0-99,74-59-37---,0-5,computed,3.96,84,66
 2026-12-15,1469,2005,afire,win,True,6,True,tarps-bread-leary-amore-azure-afire,BYYBB-BYYYB-BYYGB-GBBGG-GBBGG-GGGGG,84,29,99-95-92-34-99-99,43-29-10-38-25-,25-75,wordlebot,4.08,86,59
-2026-12-16,4817,2006,layup,win,True,4,True,tarps-vapid-galop-layup,BGBYB-BGYBB-BGYBG-GGGGG,75,58,99-54-73-99,88-20-66-,20-25,wordlebot,3.95,85,60
+2026-12-16,4817,2006,layup,win,True,4,True,tarps-vapid-galop-layup,BGBYB-BGYBB-BGYBG-GGGGG,75,58,99-54-73-99,88-20-66-,20-25,wordlebot,3.96,85,60
