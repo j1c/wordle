@@ -472,3 +472,4 @@ date,puzzle_id,puzzle_number,solution,status,solved,tries,hard_mode,guesses,patt
 2026-12-18,973,2008,tread,win,True,4,True,tarps-train-treat-tread,GYYBB-GGYBB-GGGGB-GGGGG,94,56,99-84-99-99,89-54-25-,25-75,computed,3.49,90,67
 2026-12-19,540,2009,stuck,win,True,3,True,tarps-sting-stuck,YBBBY-GGBBB-GGGGG,74,57,99-78-70,51-23-96,5-10,computed,3.76,88,57
 2026-12-20,4751,2010,nexus,win,True,4,True,tarps-chins-bonus-nexus,BBBBG-BBBYG-BBYGG-GGGGG,88,60,99-65-99-99,83-63-33-,25-75,computed,4.71,78,54
+2026-12-21,2273,2011,flush,win,True,4,True,tarps-shuck-frush-flush,BBBBY-YYGBB-GBGGG-GGGGG,83,52,99-81-70-99,33-74-50-,10-20,wordlebot,4.01,90,55
