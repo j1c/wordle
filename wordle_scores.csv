@@ -477,3 +477,4 @@ date,puzzle_id,puzzle_number,solution,status,solved,tries,hard_mode,guesses,patt
 2026-12-23,2039,2013,hedge,win,True,4,True,tarps-could-fendy-hedge,BBBBB-BBBBY-BGBYB-GGGGG,90,33,99-90-82-99,8-28-23-75,25-75,wordlebot,4.37,88,45
 2026-12-24,1607,2014,abode,win,True,4,True,tarps-abled-abide-abode,BYBBB-GGBYY-GGBGG-GGGGG,94,45,99-83-99-99,27-82-25-,25-75,computed,3.95,89,54
 2026-12-25,686,2015,swift,win,True,4,True,tarps-sting-shite-swift,YBBBY-GYGBB-GBGYB-GGGGG,82,65,99-78-67-99,51-74-70-,10-20,computed,4.04,89,52
+2026-12-26,3892,2016,react,win,True,3,True,tarps-after-react,YYYBB-YBYYY-GGGGG,84,63,99-69-99,82-14-92,10-20,computed,3.38,91,73
