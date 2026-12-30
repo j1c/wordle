@@ -480,3 +480,4 @@ date,puzzle_id,puzzle_number,solution,status,solved,tries,hard_mode,guesses,patt
 2026-12-26,3892,2016,react,win,True,3,True,tarps-after-react,YYYBB-YBYYY-GGGGG,84,63,99-69-99,82-14-92,10-20,computed,3.38,91,73
 2026-12-27,1531,2017,guilt,win,True,5,True,tarps-mount-cubit-quiet-guilt,YBBBB-BBYBG-BGBYG-BGGBG-GGGGG,90,35,99-82-78-99-99,38-48-22-33-,25-75,computed,3.99,91,54
 2026-12-28,636,2018,sleet,win,True,6,True,tarps-sting-scent-sheet-sweet-sleet,YBBBY-GYBBB-GBGBG-GBGGG-GBGGG-GGGGG,84,38,99-78-45-99-99-99,51-8-33-30-33-74,20-25,wordlebot,3.71,90,64
+2026-12-29,936,2019,imply,win,True,4,True,tarps-phone-cupid-imply,BBBYB-YBBBB-BBGYB-GGGGG,98,43,99-96-99-99,54-34-42-,90-95,computed,4.00,88,53
