@@ -482,3 +482,4 @@ date,puzzle_id,puzzle_number,solution,status,solved,tries,hard_mode,guesses,patt
 2026-12-28,636,2018,sleet,win,True,6,True,tarps-sting-scent-sheet-sweet-sleet,YBBBY-GYBBB-GBGBG-GBGGG-GBGGG-GGGGG,84,38,99-78-45-99-99-99,51-8-33-30-33-74,20-25,wordlebot,3.71,90,64
 2026-12-29,936,2019,imply,win,True,4,True,tarps-phone-cupid-imply,BBBYB-YBBBB-BBGYB-GGGGG,98,43,99-96-99-99,54-34-42-,90-95,computed,4.00,88,53
 2026-12-30,2136,2020,timid,win,True,4,True,tarps-thing-timed-timid,GBBBB-GBYBB-GGGBG-GGGGG,89,48,99-82-84-99,68-25-50-,25-75,computed,3.83,88,54
+2026-12-31,1539,2021,,in_progress,,3,True,tarps-scion-snide,BBBBY-GBGBY-GYGBB,,,,,,,,,
